@@ -9,6 +9,9 @@ spring:
   sql:
     init:
       mode: never
+  web:
+    locale: zh_CN
+    locale-resolver: fixed
 
 mybatis-plus:
   configuration:

@@ -5,6 +5,7 @@ import com.lottery.admin.entity.Activity
 import com.lottery.admin.service.ActivityService
 import com.lottery.admin.ui.MainLayout
 import com.vaadin.flow.component.button.ButtonVariant
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog
 import com.vaadin.flow.component.grid.Grid
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
@@ -64,8 +65,11 @@ class ActivityListView(
                         }
                         button("删除") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR)
-                            onLeftClick { deleteActivity(activity) }
+                            onLeftClick {
+                                confirmDelete(activity)
+                            }
                         }
+
                     }
                 }).setHeader("操作").setAutoWidth(true)
             }
@@ -116,4 +120,23 @@ class ActivityListView(
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS)
         loadData()
     }
+    private fun confirmDelete(activity: Activity) {
+        ConfirmDialog().apply {
+            setHeader("删除确认")
+            setText("确定要删除活动「${activity.actName}」吗？删除后不可恢复。")
+
+            setCancelable(true)
+            setCancelText("取消")
+
+            setConfirmText("确认删除")
+            setConfirmButtonTheme("error primary")
+
+            addConfirmListener {
+                deleteActivity(activity)
+            }
+
+            open()
+        }
+    }
+
 }

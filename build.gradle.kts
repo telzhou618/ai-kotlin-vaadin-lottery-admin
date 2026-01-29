@@ -32,6 +32,9 @@ dependencies {
     // MySQL
     implementation("com.mysql:mysql-connector-j:8.2.0")
     
+    // EasyExcel
+    implementation("com.alibaba:easyexcel:3.3.4")
+    
     // Kotlin
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")

@@ -38,4 +38,24 @@ class WinningRecordService : ServiceImpl<WinningRecordMapper, WinningRecord>() {
         query.orderByDesc("drawn_at")
         return page(page, query).records
     }
+    
+    /**
+     * 获取所有符合条件的记录（用于导出）
+     */
+    fun getAllRecords(
+        activityId: Long?,
+        prizeId: Long?,
+        userIdentifier: String?
+    ): List<WinningRecord> {
+        val query = QueryWrapper<WinningRecord>()
+        
+        activityId?.let { query.eq("activity_id", it) }
+        prizeId?.let { query.eq("prize_id", it) }
+        if (!userIdentifier.isNullOrBlank()) {
+            query.like("user_identifier", userIdentifier)
+        }
+        
+        query.orderByDesc("drawn_at")
+        return list(query)
+    }
 }

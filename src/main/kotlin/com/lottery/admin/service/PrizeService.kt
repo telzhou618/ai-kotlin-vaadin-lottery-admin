@@ -1,5 +1,6 @@
 package com.lottery.admin.service
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl
 import com.lottery.admin.entity.Prize
@@ -11,13 +12,13 @@ class PrizeService : ServiceImpl<PrizeMapper, Prize>() {
     
     fun getPage(pageNum: Int, pageSize: Int, activityId: Long?, keyword: String?): Page<Prize> {
         val page = Page<Prize>(pageNum.toLong(), pageSize.toLong())
-        val query = lambdaQuery()
+        val query = QueryWrapper<Prize>()
         
-        activityId?.let { query.eq(Prize::activityId, it) }
+        activityId?.let { query.eq("activity_id", it) }
         if (!keyword.isNullOrBlank()) {
-            query.like(Prize::name, keyword)
+            query.like("name", keyword)
         }
         
-        return query.page(page)
+        return page(page, query)
     }
 }

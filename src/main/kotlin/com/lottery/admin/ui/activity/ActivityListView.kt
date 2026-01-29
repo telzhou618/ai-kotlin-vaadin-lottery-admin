@@ -28,21 +28,60 @@ class ActivityListView(
     private var currentPage = 1
     private val pageSize = 10
     private lateinit var paginationBar: PaginationBar
+    private var searchKeyword: String? = null
+    private lateinit var searchField: com.vaadin.flow.component.textfield.TextField
     
     private val root = ui {
         verticalLayout {
             setSizeFull()
             
-            // 工具栏
+            h2("活动列表")
+            
+            // 工具栏：左边查询条件，右边新增按钮
             horizontalLayout {
                 setWidthFull()
                 justifyContentMode = FlexComponent.JustifyContentMode.BETWEEN
                 alignItems = FlexComponent.Alignment.CENTER
                 
-                h2("活动列表")
+                // 左侧：查询条件
+                horizontalLayout {
+                    isSpacing = true
+                    alignItems = FlexComponent.Alignment.CENTER
+                    
+                    searchField = textField {
+                        placeholder = "按ID或名称搜索"
+                        width = "200px"
+                        isClearButtonVisible = true
+                        addValueChangeListener {
+                            searchKeyword = it.value?.trim()?.takeIf { s -> s.isNotEmpty() }
+                        }
+                    }
+                    
+                    button("搜索") {
+                        addThemeVariants(ButtonVariant.LUMO_PRIMARY)
+                        icon = VaadinIcon.SEARCH.create()
+                        onLeftClick {
+                            currentPage = 1
+                            paginationBar.resetToFirstPage()
+                            loadData()
+                        }
+                    }
+                    
+                    button("重置") {
+                        icon = VaadinIcon.REFRESH.create()
+                        onLeftClick {
+                            searchField.clear()
+                            searchKeyword = null
+                            currentPage = 1
+                            paginationBar.resetToFirstPage()
+                            loadData()
+                        }
+                    }
+                }
                 
+                // 右侧：新增按钮
                 button("新增活动") {
-                    addThemeVariants(ButtonVariant.LUMO_PRIMARY)
+                    addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS)
                     icon = VaadinIcon.PLUS.create()
                     onLeftClick { openFormDialog(null) }
                 }
@@ -92,7 +131,7 @@ class ActivityListView(
     }
     
     private fun loadData() {
-        val page = activityService.getPage(currentPage, pageSize, null)
+        val page = activityService.getPage(currentPage, pageSize, searchKeyword)
         grid.setItems(page.records)
         paginationBar.updatePagination(page.current.toInt(), page.total, page.pages)
     }

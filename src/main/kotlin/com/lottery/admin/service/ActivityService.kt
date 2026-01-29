@@ -1,5 +1,6 @@
 package com.lottery.admin.service
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl
 import com.lottery.admin.entity.Activity
@@ -14,9 +15,16 @@ class ActivityService : ServiceImpl<ActivityMapper, Activity>() {
         return if (keyword.isNullOrBlank()) {
             page(page)
         } else {
-            lambdaQuery()
-                .like(Activity::actName, keyword)
-                .page(page)
+            val query = QueryWrapper<Activity>()
+            // 尝试按 ID 搜索
+            val id = keyword.toLongOrNull()
+            if (id != null) {
+                query.eq("id", id)
+            } else {
+                // 按名称模糊搜索
+                query.like("act_name", keyword)
+            }
+            page(page, query)
         }
     }
 }

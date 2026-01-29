@@ -29,21 +29,74 @@ class PrizeListView(
     private var currentPage = 1
     private val pageSize = 10
     private lateinit var paginationBar: PaginationBar
+    private var searchActivityId: Long? = null
+    private var searchKeyword: String? = null
+    private lateinit var activitySelect: com.vaadin.flow.component.select.Select<com.lottery.admin.entity.Activity>
+    private lateinit var searchField: com.vaadin.flow.component.textfield.TextField
     
     private val root = ui {
         verticalLayout {
             setSizeFull()
             
-            // 工具栏
+            h2("奖品列表")
+            
+            // 工具栏：左边查询条件，右边新增按钮
             horizontalLayout {
                 setWidthFull()
                 justifyContentMode = FlexComponent.JustifyContentMode.BETWEEN
                 alignItems = FlexComponent.Alignment.CENTER
                 
-                h2("奖品列表")
+                // 左侧：查询条件
+                horizontalLayout {
+                    isSpacing = true
+                    alignItems = FlexComponent.Alignment.CENTER
+                    
+                    activitySelect = select<com.lottery.admin.entity.Activity> {
+                        placeholder = "选择活动"
+                        width = "200px"
+                        setItemLabelGenerator { "${it.actName} (ID: ${it.id})" }
+                        setItems(activityService.list())
+                        addValueChangeListener {
+                            searchActivityId = it.value?.id
+                        }
+                    }
+                    
+                    searchField = textField {
+                        placeholder = "按奖品名称搜索"
+                        width = "200px"
+                        isClearButtonVisible = true
+                        addValueChangeListener {
+                            searchKeyword = it.value?.trim()?.takeIf { s -> s.isNotEmpty() }
+                        }
+                    }
+                    
+                    button("搜索") {
+                        addThemeVariants(ButtonVariant.LUMO_PRIMARY)
+                        icon = VaadinIcon.SEARCH.create()
+                        onLeftClick {
+                            currentPage = 1
+                            paginationBar.resetToFirstPage()
+                            loadData()
+                        }
+                    }
+                    
+                    button("重置") {
+                        icon = VaadinIcon.REFRESH.create()
+                        onLeftClick {
+                            activitySelect.clear()
+                            searchField.clear()
+                            searchActivityId = null
+                            searchKeyword = null
+                            currentPage = 1
+                            paginationBar.resetToFirstPage()
+                            loadData()
+                        }
+                    }
+                }
                 
+                // 右侧：新增按钮
                 button("新增奖品") {
-                    addThemeVariants(ButtonVariant.LUMO_PRIMARY)
+                    addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS)
                     icon = VaadinIcon.PLUS.create()
                     onLeftClick { openFormDialog(null) }
                 }
@@ -92,7 +145,7 @@ class PrizeListView(
     }
     
     private fun loadData() {
-        val page = prizeService.getPage(currentPage, pageSize, null, null)
+        val page = prizeService.getPage(currentPage, pageSize, searchActivityId, searchKeyword)
         grid.setItems(page.records)
         paginationBar.updatePagination(page.current.toInt(), page.total, page.pages)
     }

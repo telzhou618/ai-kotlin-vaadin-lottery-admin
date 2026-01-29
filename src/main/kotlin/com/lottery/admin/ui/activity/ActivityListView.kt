@@ -4,8 +4,9 @@ import com.github.mvysny.karibudsl.v10.*
 import com.lottery.admin.entity.Activity
 import com.lottery.admin.service.ActivityService
 import com.lottery.admin.ui.MainLayout
+import com.lottery.admin.ui.component.ConfirmDialogUtil
+import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.button.ButtonVariant
-import com.vaadin.flow.component.confirmdialog.ConfirmDialog
 import com.vaadin.flow.component.grid.Grid
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
@@ -26,6 +27,7 @@ class ActivityListView(
     private lateinit var grid: Grid<Activity>
     private var currentPage = 1
     private val pageSize = 10
+    private lateinit var paginationBar: PaginationBar
     
     private val root = ui {
         verticalLayout {
@@ -66,7 +68,9 @@ class ActivityListView(
                         button("删除") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR)
                             onLeftClick {
-                                confirmDelete(activity)
+                                ConfirmDialogUtil.showDeleteConfirm(activity.actName) {
+                                    deleteActivity(activity)
+                                }
                             }
                         }
 
@@ -75,26 +79,11 @@ class ActivityListView(
             }
             
             // 分页
-            horizontalLayout {
-                button("上一页") {
-                    isEnabled = currentPage > 1
-                    onLeftClick {
-                        if (currentPage > 1) {
-                            currentPage--
-                            loadData()
-                        }
-                    }
-                }
-                
-                span("第 $currentPage 页")
-                
-                button("下一页") {
-                    onLeftClick {
-                        currentPage++
-                        loadData()
-                    }
-                }
+            paginationBar = PaginationBar { page ->
+                currentPage = page
+                loadData()
             }
+            add(paginationBar)
         }
     }
     
@@ -105,6 +94,7 @@ class ActivityListView(
     private fun loadData() {
         val page = activityService.getPage(currentPage, pageSize, null)
         grid.setItems(page.records)
+        paginationBar.updatePagination(page.current.toInt(), page.total, page.pages)
     }
     
     private fun openFormDialog(activity: Activity?) {
@@ -119,24 +109,6 @@ class ActivityListView(
         Notification.show("删除成功", 3000, Notification.Position.TOP_CENTER)
             .addThemeVariants(NotificationVariant.LUMO_SUCCESS)
         loadData()
-    }
-    private fun confirmDelete(activity: Activity) {
-        ConfirmDialog().apply {
-            setHeader("删除确认")
-            setText("确定要删除活动「${activity.actName}」吗？删除后不可恢复。")
-
-            setCancelable(true)
-            setCancelText("取消")
-
-            setConfirmText("确认删除")
-            setConfirmButtonTheme("error primary")
-
-            addConfirmListener {
-                deleteActivity(activity)
-            }
-
-            open()
-        }
     }
 
 }

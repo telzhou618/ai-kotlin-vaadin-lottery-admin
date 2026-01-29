@@ -4,6 +4,8 @@ import com.github.mvysny.karibudsl.v10.*
 import com.lottery.admin.entity.Prize
 import com.lottery.admin.service.PrizeService
 import com.lottery.admin.ui.MainLayout
+import com.lottery.admin.ui.component.ConfirmDialogUtil
+import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.button.ButtonVariant
 import com.vaadin.flow.component.grid.Grid
 import com.vaadin.flow.component.icon.VaadinIcon
@@ -26,6 +28,7 @@ class PrizeListView(
     private lateinit var grid: Grid<Prize>
     private var currentPage = 1
     private val pageSize = 10
+    private lateinit var paginationBar: PaginationBar
     
     private val root = ui {
         verticalLayout {
@@ -65,33 +68,22 @@ class PrizeListView(
                         }
                         button("删除") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR)
-                            onLeftClick { deletePrize(prize) }
+                            onLeftClick {
+                                ConfirmDialogUtil.showDeleteConfirm(prize.name) {
+                                    deletePrize(prize)
+                                }
+                            }
                         }
                     }
                 }).setHeader("操作").setAutoWidth(true)
             }
             
             // 分页
-            horizontalLayout {
-                button("上一页") {
-                    isEnabled = currentPage > 1
-                    onLeftClick {
-                        if (currentPage > 1) {
-                            currentPage--
-                            loadData()
-                        }
-                    }
-                }
-                
-                span("第 $currentPage 页")
-                
-                button("下一页") {
-                    onLeftClick {
-                        currentPage++
-                        loadData()
-                    }
-                }
+            paginationBar = PaginationBar { page ->
+                currentPage = page
+                loadData()
             }
+            add(paginationBar)
         }
     }
     
@@ -102,6 +94,7 @@ class PrizeListView(
     private fun loadData() {
         val page = prizeService.getPage(currentPage, pageSize, null, null)
         grid.setItems(page.records)
+        paginationBar.updatePagination(page.current.toInt(), page.total, page.pages)
     }
     
     private fun openFormDialog(prize: Prize?) {

@@ -7,8 +7,10 @@ import com.lottery.admin.ui.MainLayout
 import com.lottery.admin.ui.component.ConfirmDialogUtil
 import com.lottery.admin.ui.component.GridStyleUtil
 import com.lottery.admin.ui.component.PaginationBar
+import com.vaadin.flow.component.UI
 import com.vaadin.flow.component.button.ButtonVariant
 import com.vaadin.flow.component.grid.Grid
+import com.vaadin.flow.component.html.Anchor
 import com.vaadin.flow.component.html.Span
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
@@ -110,6 +112,15 @@ class ActivityListView(
                 addColumn(ComponentRenderer<com.vaadin.flow.component.html.Div, Activity> { activity ->
                     com.vaadin.flow.component.html.Div().apply {
                         addClassName("action-buttons")
+                        
+                        button("查看奖品") {
+                            addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST)
+                            icon = VaadinIcon.GIFT.create()
+                            onLeftClick {
+                                UI.getCurrent().navigate("prizes/${activity.id}")
+                            }
+                        }
+                        
                         button("编辑") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY)
                             icon = VaadinIcon.EDIT.create()

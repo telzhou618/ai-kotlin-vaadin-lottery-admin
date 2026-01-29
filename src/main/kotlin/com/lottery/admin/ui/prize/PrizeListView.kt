@@ -1,6 +1,7 @@
 package com.lottery.admin.ui.prize
 
 import com.github.mvysny.karibudsl.v10.*
+import com.lottery.admin.entity.Activity
 import com.lottery.admin.entity.Prize
 import com.lottery.admin.service.PrizeService
 import com.lottery.admin.ui.MainLayout
@@ -9,14 +10,14 @@ import com.lottery.admin.ui.component.GridStyleUtil
 import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.button.ButtonVariant
 import com.vaadin.flow.component.grid.Grid
-import com.vaadin.flow.component.html.Span
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
 import com.vaadin.flow.component.notification.NotificationVariant
 import com.vaadin.flow.component.orderedlayout.FlexComponent
+import com.vaadin.flow.component.select.Select
+import com.vaadin.flow.component.textfield.TextField
 import com.vaadin.flow.data.renderer.ComponentRenderer
-import com.vaadin.flow.router.PageTitle
-import com.vaadin.flow.router.Route
+import com.vaadin.flow.router.*
 import jakarta.annotation.security.PermitAll
 
 @Route("prizes", layout = MainLayout::class)
@@ -25,34 +26,34 @@ import jakarta.annotation.security.PermitAll
 class PrizeListView(
     private val prizeService: PrizeService,
     private val activityService: com.lottery.admin.service.ActivityService
-) : KComposite() {
-    
+) : KComposite(), HasUrlParameter<Long> {
+
     private lateinit var grid: Grid<Prize>
     private var currentPage = 1
     private val pageSize = 10
     private lateinit var paginationBar: PaginationBar
     private var searchActivityId: Long? = null
     private var searchKeyword: String? = null
-    private lateinit var activitySelect: com.vaadin.flow.component.select.Select<com.lottery.admin.entity.Activity>
-    private lateinit var searchField: com.vaadin.flow.component.textfield.TextField
-    
+    private lateinit var activitySelect: Select<Activity>
+    private lateinit var searchField: TextField
+
     private val root = ui {
         verticalLayout {
             setSizeFull()
-            
+
             h2("奖品列表")
-            
+
             // 工具栏：左边查询条件，右边新增按钮
             horizontalLayout {
                 setWidthFull()
                 justifyContentMode = FlexComponent.JustifyContentMode.BETWEEN
                 alignItems = FlexComponent.Alignment.CENTER
-                
+
                 // 左侧：查询条件
                 horizontalLayout {
                     isSpacing = true
                     alignItems = FlexComponent.Alignment.CENTER
-                    
+
                     activitySelect = select<com.lottery.admin.entity.Activity> {
                         placeholder = "选择活动"
                         width = "200px"
@@ -62,7 +63,7 @@ class PrizeListView(
                             searchActivityId = it.value?.id
                         }
                     }
-                    
+
                     searchField = textField {
                         placeholder = "按奖品名称搜索"
                         width = "200px"
@@ -71,7 +72,7 @@ class PrizeListView(
                             searchKeyword = it.value?.trim()?.takeIf { s -> s.isNotEmpty() }
                         }
                     }
-                    
+
                     button("搜索") {
                         addThemeVariants(ButtonVariant.LUMO_PRIMARY)
                         icon = VaadinIcon.SEARCH.create()
@@ -81,7 +82,7 @@ class PrizeListView(
                             loadData()
                         }
                     }
-                    
+
                     button("重置") {
                         icon = VaadinIcon.REFRESH.create()
                         onLeftClick {
@@ -95,7 +96,7 @@ class PrizeListView(
                         }
                     }
                 }
-                
+
                 // 右侧：新增按钮
                 button("新增奖品") {
                     addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS)
@@ -103,11 +104,11 @@ class PrizeListView(
                     onLeftClick { openFormDialog(null) }
                 }
             }
-            
+
             // 列表
             grid = grid {
                 GridStyleUtil.applyStandardStyle(this)
-                
+
                 addColumn { it.id }.setHeader("ID").setAutoWidth(true).setFlexGrow(0)
                 addColumn { it.activityId }.setHeader("活动ID").setAutoWidth(true).setFlexGrow(0)
                 addColumn { it.name }.setHeader("奖品名称").setAutoWidth(true)
@@ -115,7 +116,7 @@ class PrizeListView(
                 addColumn { it.remaining }.setHeader("剩余数量").setAutoWidth(true).setFlexGrow(0)
                 addColumn { String.format("%.2f%%", it.probability.toDouble() * 100) }
                     .setHeader("中奖概率").setAutoWidth(true).setFlexGrow(0)
-                
+
                 addColumn(ComponentRenderer<com.vaadin.flow.component.html.Div, Prize> { prize ->
                     com.vaadin.flow.component.html.Div().apply {
                         addClassName("action-buttons")
@@ -136,7 +137,7 @@ class PrizeListView(
                     }
                 }).setHeader("操作").setAutoWidth(true).setFlexGrow(0)
             }
-            
+
             // 分页
             paginationBar = PaginationBar { page ->
                 currentPage = page
@@ -145,24 +146,42 @@ class PrizeListView(
             add(paginationBar)
         }
     }
-    
+
     init {
         loadData()
     }
-    
+
+    /**
+     * 处理 URL 参数，支持从活动管理跳转并自动筛选
+     */
+    override fun setParameter(event: BeforeEvent, @OptionalParameter activityId: Long?) {
+        activityId?.let {
+            searchActivityId = it
+            // 设置活动选择器的值
+            val activity = activityService.getById(it)
+            activity?.let { act ->
+                activitySelect.value = act
+            }
+            // 重新加载数据
+            currentPage = 1
+            paginationBar.resetToFirstPage()
+            loadData()
+        }
+    }
+
     private fun loadData() {
         val page = prizeService.getPage(currentPage, pageSize, searchActivityId, searchKeyword)
         grid.setItems(page.records)
         paginationBar.updatePagination(page.current.toInt(), page.total, page.pages)
     }
-    
+
     private fun openFormDialog(prize: Prize?) {
         val dialog = PrizeFormView(prizeService, activityService, prize) {
             loadData()
         }
         dialog.open()
     }
-    
+
     private fun deletePrize(prize: Prize) {
         prizeService.removeById(prize.id)
         Notification.show("删除成功", 3000, Notification.Position.TOP_CENTER)

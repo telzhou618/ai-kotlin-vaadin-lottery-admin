@@ -5,9 +5,11 @@ import com.lottery.admin.entity.Activity
 import com.lottery.admin.service.ActivityService
 import com.lottery.admin.ui.MainLayout
 import com.lottery.admin.ui.component.ConfirmDialogUtil
+import com.lottery.admin.ui.component.GridStyleUtil
 import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.button.ButtonVariant
 import com.vaadin.flow.component.grid.Grid
+import com.vaadin.flow.component.html.Span
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
 import com.vaadin.flow.component.notification.NotificationVariant
@@ -89,23 +91,33 @@ class ActivityListView(
             
             // 列表
             grid = grid {
-                setWidthFull()
+                GridStyleUtil.applyStandardStyle(this)
                 
-                addColumn { it.id }.setHeader("ID").setAutoWidth(true)
+                addColumn { it.id }.setHeader("ID").setAutoWidth(true).setFlexGrow(0)
                 addColumn { it.actName }.setHeader("活动名称").setAutoWidth(true)
                 addColumn { it.actDesc }.setHeader("活动描述").setFlexGrow(1)
                 addColumn { it.startTime }.setHeader("开始时间").setAutoWidth(true)
                 addColumn { it.endTime }.setHeader("结束时间").setAutoWidth(true)
-                addColumn { it.getStatusText() }.setHeader("状态").setAutoWidth(true)
+                
+                // 状态列使用徽章样式
+                addColumn(ComponentRenderer<Span, Activity> { activity ->
+                    Span(activity.getStatusText()).apply {
+                        addClassName("status-badge")
+                        addClassName(if (activity.status == 1) "active" else "inactive")
+                    }
+                }).setHeader("状态").setAutoWidth(true).setFlexGrow(0)
                 
                 addColumn(ComponentRenderer<com.vaadin.flow.component.html.Div, Activity> { activity ->
                     com.vaadin.flow.component.html.Div().apply {
+                        addClassName("action-buttons")
                         button("编辑") {
-                            addThemeVariants(ButtonVariant.LUMO_SMALL)
+                            addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY)
+                            icon = VaadinIcon.EDIT.create()
                             onLeftClick { openFormDialog(activity) }
                         }
                         button("删除") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR)
+                            icon = VaadinIcon.TRASH.create()
                             onLeftClick {
                                 ConfirmDialogUtil.showDeleteConfirm(activity.actName) {
                                     deleteActivity(activity)
@@ -114,7 +126,7 @@ class ActivityListView(
                         }
 
                     }
-                }).setHeader("操作").setAutoWidth(true)
+                }).setHeader("操作").setAutoWidth(true).setFlexGrow(0)
             }
             
             // 分页

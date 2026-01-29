@@ -5,9 +5,11 @@ import com.lottery.admin.entity.Prize
 import com.lottery.admin.service.PrizeService
 import com.lottery.admin.ui.MainLayout
 import com.lottery.admin.ui.component.ConfirmDialogUtil
+import com.lottery.admin.ui.component.GridStyleUtil
 import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.button.ButtonVariant
 import com.vaadin.flow.component.grid.Grid
+import com.vaadin.flow.component.html.Span
 import com.vaadin.flow.component.icon.VaadinIcon
 import com.vaadin.flow.component.notification.Notification
 import com.vaadin.flow.component.notification.NotificationVariant
@@ -104,23 +106,27 @@ class PrizeListView(
             
             // 列表
             grid = grid {
-                setWidthFull()
+                GridStyleUtil.applyStandardStyle(this)
                 
-                addColumn { it.id }.setHeader("ID").setAutoWidth(true)
-                addColumn { it.activityId }.setHeader("活动ID").setAutoWidth(true)
+                addColumn { it.id }.setHeader("ID").setAutoWidth(true).setFlexGrow(0)
+                addColumn { it.activityId }.setHeader("活动ID").setAutoWidth(true).setFlexGrow(0)
                 addColumn { it.name }.setHeader("奖品名称").setAutoWidth(true)
-                addColumn { it.quantity }.setHeader("总数量").setAutoWidth(true)
-                addColumn { it.remaining }.setHeader("剩余数量").setAutoWidth(true)
-                addColumn { "${(it.probability.toDouble() * 100)}%" }.setHeader("中奖概率").setAutoWidth(true)
+                addColumn { it.quantity }.setHeader("总数量").setAutoWidth(true).setFlexGrow(0)
+                addColumn { it.remaining }.setHeader("剩余数量").setAutoWidth(true).setFlexGrow(0)
+                addColumn { String.format("%.2f%%", it.probability.toDouble() * 100) }
+                    .setHeader("中奖概率").setAutoWidth(true).setFlexGrow(0)
                 
                 addColumn(ComponentRenderer<com.vaadin.flow.component.html.Div, Prize> { prize ->
                     com.vaadin.flow.component.html.Div().apply {
+                        addClassName("action-buttons")
                         button("编辑") {
-                            addThemeVariants(ButtonVariant.LUMO_SMALL)
+                            addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY)
+                            icon = VaadinIcon.EDIT.create()
                             onLeftClick { openFormDialog(prize) }
                         }
                         button("删除") {
                             addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR)
+                            icon = VaadinIcon.TRASH.create()
                             onLeftClick {
                                 ConfirmDialogUtil.showDeleteConfirm(prize.name) {
                                     deletePrize(prize)
@@ -128,7 +134,7 @@ class PrizeListView(
                             }
                         }
                     }
-                }).setHeader("操作").setAutoWidth(true)
+                }).setHeader("操作").setAutoWidth(true).setFlexGrow(0)
             }
             
             // 分页

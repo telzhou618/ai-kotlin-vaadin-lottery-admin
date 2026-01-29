@@ -4,9 +4,12 @@ import com.github.mvysny.karibudsl.v10.*
 import com.lottery.admin.entity.WinningRecord
 import com.lottery.admin.service.WinningRecordService
 import com.lottery.admin.ui.MainLayout
+import com.lottery.admin.ui.component.GridStyleUtil
 import com.lottery.admin.ui.component.PaginationBar
 import com.vaadin.flow.component.grid.Grid
+import com.vaadin.flow.component.html.Span
 import com.vaadin.flow.component.orderedlayout.FlexComponent
+import com.vaadin.flow.data.renderer.ComponentRenderer
 import com.vaadin.flow.router.PageTitle
 import com.vaadin.flow.router.Route
 import jakarta.annotation.security.PermitAll
@@ -59,13 +62,26 @@ class RecordListView(
             
             // 列表
             grid = grid {
-                setWidthFull()
+                GridStyleUtil.applyStandardStyle(this)
                 
-                addColumn { it.id }.setHeader("记录ID").setAutoWidth(true)
-                addColumn { it.activityId }.setHeader("活动ID").setAutoWidth(true)
-                addColumn { it.prizeId }.setHeader("奖品ID").setAutoWidth(true)
+                addColumn { it.id }.setHeader("记录ID").setAutoWidth(true).setFlexGrow(0)
+                addColumn { it.activityId }.setHeader("活动ID").setAutoWidth(true).setFlexGrow(0)
+                addColumn { it.prizeId }.setHeader("奖品ID").setAutoWidth(true).setFlexGrow(0)
                 addColumn { it.userIdentifier }.setHeader("用户标识").setAutoWidth(true)
-                addColumn { it.getStatusText() }.setHeader("状态").setAutoWidth(true)
+                
+                // 状态列使用徽章样式
+                addColumn(ComponentRenderer<Span, WinningRecord> { record ->
+                    Span(record.getStatusText()).apply {
+                        addClassName("status-badge")
+                        addClassName(when (record.status) {
+                            0 -> "pending"
+                            1 -> "completed"
+                            2 -> "cancelled"
+                            else -> "inactive"
+                        })
+                    }
+                }).setHeader("状态").setAutoWidth(true).setFlexGrow(0)
+                
                 addColumn { it.drawnAt }.setHeader("中奖时间").setAutoWidth(true)
             }
             

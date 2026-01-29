@@ -14,18 +14,21 @@ object GridStyleUtil {
      */
     fun <T> applyStandardStyle(grid: Grid<T>) {
         grid.apply {
+
+            // 公用的表格样式代码
+
             // 添加主题变体
-            addThemeVariants(
-                GridVariant.LUMO_ROW_STRIPES,      // 斑马纹
-                GridVariant.LUMO_COLUMN_BORDERS,   // 列边框
-                GridVariant.LUMO_WRAP_CELL_CONTENT // 单元格内容换行
-            )
+//            addThemeVariants(
+//                GridVariant.LUMO_ROW_STRIPES,      // 斑马纹
+//                GridVariant.LUMO_COLUMN_BORDERS,   // 列边框
+//                GridVariant.LUMO_WRAP_CELL_CONTENT // 单元格内容换行
+//            )
             
             // 设置样式
             setWidthFull()
             
             // 添加自定义 CSS 类
-            addClassName("custom-grid")
+//            addClassName("custom-grid")
             
             // 设置选择模式为单选（可选）
             setSelectionMode(Grid.SelectionMode.NONE)

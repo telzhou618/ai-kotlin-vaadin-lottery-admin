@@ -22,3 +22,6 @@ target/
 node_modules/
 frontend/generated/
 pnpmfile.js
+/gradle/
+/bin/
+/frontend/

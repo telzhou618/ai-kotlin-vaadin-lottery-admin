@@ -49,7 +49,7 @@ class RecordListView(
             horizontalLayout {
                 setWidthFull()
                 justifyContentMode = FlexComponent.JustifyContentMode.BETWEEN
-                alignItems = FlexComponent.Alignment.CENTER
+                alignItems = FlexComponent.Alignment.BASELINE
 
                 // 左侧：筛选条件
                 horizontalLayout {
